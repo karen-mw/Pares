@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación - PARES</title>
+    <style>
+        :root {
+            --primary: #6b1d3a;
+            --bg: #f0ebf8;
+            --card: #ffffff;
+            --text: #202124;
+            --danger: #d93025;
+            --success: #188038;
+        }
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* PANTALLA 1: BIENVENIDA E INSTRUCCIONES */
+        #pantalla-inicio {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card-inicio {
+            background: var(--card);
+            width: 100%;
+            max-width: 520px;
+            border-radius: 8px;
+            padding: 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+            border-top: 8px solid var(--primary);
+        }
+        .card-inicio h1 {
+            margin-top: 0;
+            font-size: 1.7rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        .texto-bienvenida {
+            font-size: 1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #3c4043;
+        }
+        .aviso-tiempo {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+        .btn-iniciar {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-iniciar:hover { opacity: 0.92; }
+
+        /* PANTALLA 2: EXAMEN CON TEMPORIZADOR + GOOGLE FORMS */
+        #pantalla-examen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .timer-bar {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+            z-index: 100;
+            transition: background-color 0.4s;
+        }
+        .titulo-barra {
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        .info-tiempo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .hora-limite-texto {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.25);
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .timer-danger {
+            background-color: var(--danger) !important;
+            animation: parpadeo 1s infinite;
+        }
+        .timer-enviado {
+            background-color: var(--success) !important;
+            animation: none !important;
+        }
+        @keyframes parpadeo {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        #contenedor-iframe {
+            flex-grow: 1;
+            width: 100%;
+            position: relative;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* PANTALLA 3: TIEMPO AGOTADO / SESIÓN CERRADA */
+        #pantalla-bloqueo {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .card-bloqueo {
+            background: var(--card);
+            max-width: 480px;
+            padding: 35px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-top: 8px solid var(--danger);
+        }
+        .card-bloqueo h2 { color: var(--danger); margin-top: 0; }
+
+        @media (max-width: 600px) {
+            .hora-limite-texto { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 1. PANTALLA DE BIENVENIDA -->
+<div id="pantalla-inicio">
+    <div class="card-inicio">
+        <h1>Bienvenido a la Evaluación</h1>
+        <p class="texto-bienvenida">
+            Estás a punto de comenzar el cuestionario de Circuitos CA y CD <strong>v.PARES</strong>. Lee con atención las siguientes indicaciones antes de continuar:
+        </p>
+        <div class="aviso-tiempo">
+            <strong>Instrucciones:</strong><br>
+            • Cuentas con <strong>30 minutos</strong> exactos para resolver todo el examen.<br>
+            • Solo tendrás una <strong>única</strong> oportunidad.<br>
+            • Presiona el botón <strong>"Enviar"</strong> al final del cuestionario <strong>antes</strong> de que el reloj llegue a 00:00.
+        </div>
+
+        <button type="button" class="btn-iniciar" id="btn-comenzar">Iniciar Evaluación</button>
+    </div>
+</div>
+
+<!-- 2. PANTALLA DEL EXAMEN (RELOJ + GOOGLE FORMS) -->
+<div id="pantalla-examen">
+    <div class="timer-bar" id="barra-superior">
+        <div class="titulo-barra">Evaluación: PARES</div>
+        <div class="info-tiempo">
+            <span class="hora-limite-texto" id="etiqueta-hora-fin">Cierra a las --:--</span>
+            <div class="timer-box" id="caja-reloj">
+                <span id="icono-reloj">⏱️</span>
+                <span id="reloj">30:00</span>
+            </div>
+        </div>
+    </div>
+    <div id="contenedor-iframe">
+        <iframe id="visor-forms" src="" onload="verificarEnvioIframe()"></iframe>
+    </div>
+</div>
+
+<!-- 3. PANTALLA DE TIEMPO AGOTADO / SESIÓN CERRADA -->
+<div id="pantalla-bloqueo">
+    <div class="card-bloqueo">
+        <h2 id="titulo-bloqueo">⏱️ ¡Tiempo Agotado!</h2>
+        <p id="mensaje-bloqueo">Los 30 minutos para responder el cuestionario han finalizado y tu sesión ha sido cerrada.</p>
+        <p style="font-size: 0.9rem; color: #5f6368;">Si alcanzaste a presionar "Enviar" dentro del formulario antes de que el reloj llegara a cero, tus respuestas quedaron registradas correctamente.</p>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // CONFIGURACIÓN AUTOMÁTICA (Versión PARES)
+    // =========================================================================
+    const MINUTOS_EXAMEN = 30;
+    const HORAS_BLOQUEO_AUTOMATICO = 2; // Después de 2 horas el dispositivo se libera solo para futuras aplicaciones
+    const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScUA1d092TY5aomr3uwYL2JbJSmkKXCHxUVttpjeM8tf7moCQ/viewform?embedded=true";
+    const CLAVE_STORAGE = "eval_circuitos_pares_sesion_activa";
+
+    // =========================================================================
+    // MOTOR DE SESIÓN ANTI-RECARGA SILENCIOSO Y RELOJ LOCAL
+    // =========================================================================
+    let sesionActual = null;
+    let intervalo = null;
+    let cargasIframe = 0;
+    let examenIniciado = false;
+    let examenEnviado = false;
+
+    function generarCodigoSesion() {
+        const parteNum = Math.floor(1000 + Math.random() * 9000);
+        const parteAlfa = Math.random().toString(36).substring(2, 6).toUpperCase();
+        return `${parteNum}-${parteAlfa}`;
+    }
+
+    function guardarSesion(datos) {
+        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datos));
+    }
+
+    function verificarEstadoAlCargar() {
+        const guardado = localStorage.getItem(CLAVE_STORAGE);
+
+        if (!guardado) {
+            document.getElementById("pantalla-inicio").style.display = "flex";
+            return;
+        }
+
+        sesionActual = JSON.parse(guardado);
+        const ahora = Date.now();
+
+        // Si ya pasaron las horas de bloqueo, limpiar solo y permitir nuevo inicio
+        if (ahora >= sesionActual.expiraBloqueo) {
+            localStorage.removeItem(CLAVE_STORAGE);
+            sesionActual = null;
+            document.getElementById("pantalla-inicio").style.display = "flex";
+            return;
+        }
+
+        // Si ya lo envió anteriormente
+        if (sesionActual.enviado) {
+            mostrarPantallaBloqueo(
+                "✓ Evaluación Ya Enviada",
+                "Ya habías registrado y enviado este cuestionario en esta sesión. No se permiten múltiples intentos.",
+                true
+            );
+            return;
+        }
+
+        // Si sus 30 min ya se acabaron
+        if (ahora >= sesionActual.horaFin) {
+            sesionActual.expirado = true;
+            guardarSesion(sesionActual);
+            mostrarPantallaBloqueo(
+                "⏱️ ¡Tiempo Agotado!",
+                "El tiempo límite de tu sesión ha expirado. Recargar la página no reinicia el cronómetro.",
+                false
+            );
+            return;
+        }
+
+        // Si recargó a mitad de los 30 minutos -> Continuar en el segundo exacto
+        reanudarExamen();
+    }
+
+    document.getElementById("btn-comenzar").addEventListener("click", function() {
+        const ahora = Date.now();
+        sesionActual = {
+            id: generarCodigoSesion(),
+            horaInicio: ahora,
+            horaFin: ahora + (MINUTOS_EXAMEN * 60 * 1000),
+            expiraBloqueo: ahora + (HORAS_BLOQUEO_AUTOMATICO * 60 * 60 * 1000),
+            enviado: false,
+            expirado: false
+        };
+        guardarSesion(sesionActual);
+        reanudarExamen();
+    });
+
+    function reanudarExamen() {
+        examenIniciado = true;
+        cargasIframe = 0;
+
+        const fechaFin = new Date(sesionActual.horaFin);
+        const horasStr = fechaFin.getHours().toString().padStart(2, '0');
+        const minStr   = fechaFin.getMinutes().toString().padStart(2, '0');
+        document.getElementById("etiqueta-hora-fin").textContent = `Cierra a las ${horasStr}:${minStr}`;
+
+        document.getElementById("visor-forms").src = FORM_URL;
+
+        document.getElementById("pantalla-inicio").style.display = "none";
+        document.getElementById("pantalla-examen").style.display = "flex";
+        iniciarTemporizadorReal();
+    }
+
+    function iniciarTemporizadorReal() {
+        const display = document.getElementById("reloj");
+        const cajaReloj = document.getElementById("caja-reloj");
+
+        function actualizarReloj() {
+            if (examenEnviado) {
+                clearInterval(intervalo);
+                return;
+            }
+
+            const milisegundosRestantes = sesionActual.horaFin - Date.now();
+            const segundosTotales = Math.ceil(milisegundosRestantes / 1000);
+
+            if (segundosTotales <= 0) {
+                display.textContent = "00:00";
+                clearInterval(intervalo);
+                sesionActual.expirado = true;
+                guardarSesion(sesionActual);
+                mostrarPantallaBloqueo(
+                    "⏱️ ¡Tiempo Agotado!",
+                    "Los 30 minutos para responder el cuestionario han finalizado y tu sesión ha sido cerrada.",
+                    false
+                );
+                return;
+            }
+
+            if (segundosTotales <= 60) {
+                cajaReloj.classList.add("timer-danger");
+            }
+
+            const min = Math.floor(segundosTotales / 60);
+            const seg = segundosTotales % 60;
+            display.textContent = `${min.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+        }
+
+        actualizarReloj();
+        intervalo = setInterval(actualizarReloj, 250);
+
+        document.addEventListener("visibilitychange", function() {
+            if (!document.hidden && examenIniciado && !examenEnviado) {
+                actualizarReloj();
+            }
+        });
+    }
+
+    function verificarEnvioIframe() {
+        if (!examenIniciado || examenEnviado) return;
+
+        cargasIframe++;
+
+        if (cargasIframe >= 2) {
+            detenerPorEnvio();
+        }
+    }
+
+    function detenerPorEnvio() {
+        examenEnviado = true;
+        clearInterval(intervalo);
+
+        sesionActual.enviado = true;
+        guardarSesion(sesionActual);
+
+        const cajaReloj = document.getElementById("caja-reloj");
+        const iconoReloj = document.getElementById("icono-reloj");
+        const textoReloj = document.getElementById("reloj");
+
+        cajaReloj.classList.remove("timer-danger");
+        cajaReloj.classList.add("timer-enviado");
+        iconoReloj.textContent = "✓";
+        textoReloj.textContent = `Enviado (${textoReloj.textContent})`;
+    }
+
+    function mostrarPantallaBloqueo(titulo, mensaje, esExito) {
+        examenIniciado = false;
+        document.getElementById("visor-forms").src = "about:blank";
+        document.getElementById("pantalla-inicio").style.display = "none";
+        document.getElementById("pantalla-examen").style.display = "none";
+        
+        const pantallaBloqueo = document.getElementById("pantalla-bloqueo");
+        const tituloEl = document.getElementById("titulo-bloqueo");
+        const cardEl = pantallaBloqueo.querySelector(".card-bloqueo");
+
+        tituloEl.textContent = titulo;
+        document.getElementById("mensaje-bloqueo").textContent = mensaje;
+
+        if (esExito) {
+            tituloEl.style.color = "var(--success)";
+            cardEl.style.borderTopColor = "var(--success)";
+        }
+
+        pantallaBloqueo.style.display = "flex";
+    }
+
+    window.addEventListener("DOMContentLoaded", verificarEstadoAlCargar);
+</script>
+
+</body>
+</html>
