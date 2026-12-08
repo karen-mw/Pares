@@ -7,6 +7,8 @@
     <style>
         :root {
             --primary: #6b1d3a;
+            --primary-hover: #52152c;
+            --secondary: #2c3e50;
             --bg: #f0ebf8;
             --card: #ffffff;
             --text: #202124;
@@ -21,6 +23,83 @@
             font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
             background-color: var(--bg);
             color: var(--text);
+        }
+
+        /* PANTALLA 0: SELECCIÓN DE MODALIDAD (CUESTIONARIO O EXAMEN) */
+        #pantalla-seleccion {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card-seleccion {
+            background: var(--card);
+            width: 100%;
+            max-width: 540px;
+            border-radius: 8px;
+            padding: 35px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+            border-top: 8px solid var(--primary);
+            text-align: center;
+        }
+        .card-seleccion h1 {
+            margin-top: 0;
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .subtitulo-seleccion {
+            color: #5f6368;
+            font-size: 1rem;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+        .opciones-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .btn-opcion {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+            background: #ffffff;
+            border: 2px solid #dadce0;
+            border-radius: 8px;
+            padding: 18px 22px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+        .btn-opcion:hover {
+            border-color: var(--primary);
+            background-color: #fdf7f9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(107, 29, 58, 0.12);
+        }
+        .btn-opcion-titulo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            align-items: center;
+        }
+        .badge-duracion {
+            background-color: var(--primary);
+            color: white;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .btn-opcion-desc {
+            font-size: 0.92rem;
+            color: #5f6368;
         }
 
         /* PANTALLA 1: BIENVENIDA E INSTRUCCIONES */
@@ -61,6 +140,11 @@
             margin-bottom: 25px;
             border-radius: 4px;
         }
+        .acciones-inicio {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
         .btn-iniciar {
             width: 100%;
             background-color: var(--primary);
@@ -74,6 +158,17 @@
             transition: opacity 0.2s;
         }
         .btn-iniciar:hover { opacity: 0.92; }
+        .btn-volver {
+            width: 100%;
+            background-color: transparent;
+            color: #5f6368;
+            border: 1px solid #dadce0;
+            padding: 10px;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-volver:hover { background-color: #f8f9fa; }
 
         /* PANTALLA 2: EXAMEN CON TEMPORIZADOR + GOOGLE FORMS */
         #pantalla-examen {
@@ -156,6 +251,17 @@
             border-top: 8px solid var(--danger);
         }
         .card-bloqueo h2 { color: var(--danger); margin-top: 0; }
+        .btn-menu-bloqueo {
+            margin-top: 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
 
         @media (max-width: 600px) {
             .hora-limite-texto { display: none; }
@@ -164,28 +270,57 @@
 </head>
 <body>
 
-<!-- 1. PANTALLA DE BIENVENIDA -->
+<!-- 0. PANTALLA DE SELECCIÓN INICIAL -->
+<div id="pantalla-seleccion">
+    <div class="card-seleccion">
+        <h1>Circuitos CA y CD - v.PARES</h1>
+        <p class="subtitulo-seleccion">Selecciona la modalidad que vas a presentar:</p>
+        
+        <div class="opciones-grid">
+            <button type="button" class="btn-opcion" onclick="seleccionarModalidad('cuestionario')">
+                <div class="btn-opcion-titulo">
+                    <span>Cuestionario</span>
+                    <span class="badge-duracion">30 minutos</span>
+                </div>
+                <div class="btn-opcion-desc">Evaluación rápida de conceptos y ejercicios básicos.</div>
+            </button>
+
+            <button type="button" class="btn-opcion" onclick="seleccionarModalidad('examen')">
+                <div class="btn-opcion-titulo">
+                    <span>Examen</span>
+                    <span class="badge-duracion">1 hora 30 min</span>
+                </div>
+                <div class="btn-opcion-desc">Evaluación completa de Circuitos de Corriente Alterna y Directa.</div>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 1. PANTALLA DE BIENVENIDA E INSTRUCCIONES -->
 <div id="pantalla-inicio">
     <div class="card-inicio">
-        <h1>Bienvenido a la Evaluación</h1>
-        <p class="texto-bienvenida">
-            Estás a punto de comenzar el cuestionario de Circuitos CA y CD <strong>v.PARES</strong>. Lee con atención las siguientes indicaciones antes de continuar:
+        <h1 id="titulo-instrucciones">Bienvenido a la Evaluación</h1>
+        <p class="texto-bienvenida" id="texto-bienvenida">
+            Estás a punto de comenzar. Lee con atención las siguientes indicaciones antes de continuar:
         </p>
         <div class="aviso-tiempo">
             <strong>Instrucciones:</strong><br>
-            • Cuentas con <strong>30 minutos</strong> exactos para resolver todo el examen.<br>
+            • Cuentas con <strong id="texto-duracion-instrucciones">30 minutos</strong> exactos para resolver todo.<br>
             • Solo tendrás una <strong>única</strong> oportunidad.<br>
-            • Presiona el botón <strong>"Enviar"</strong> al final del cuestionario <strong>antes</strong> de que el reloj llegue a 00:00.
+            • Presiona el botón <strong>"Enviar"</strong> al final del formulario <strong>antes</strong> de que el reloj llegue a 00:00.
         </div>
 
-        <button type="button" class="btn-iniciar" id="btn-comenzar">Iniciar Evaluación</button>
+        <div class="acciones-inicio">
+            <button type="button" class="btn-iniciar" id="btn-comenzar">Iniciar</button>
+            <button type="button" class="btn-volver" onclick="volverASeleccion()">← Cambiar modalidad</button>
+        </div>
     </div>
 </div>
 
 <!-- 2. PANTALLA DEL EXAMEN (RELOJ + GOOGLE FORMS) -->
 <div id="pantalla-examen">
     <div class="timer-bar" id="barra-superior">
-        <div class="titulo-barra">Evaluación: PARES</div>
+        <div class="titulo-barra" id="titulo-barra-examen">Evaluación: PARES</div>
         <div class="info-tiempo">
             <span class="hora-limite-texto" id="etiqueta-hora-fin">Cierra a las --:--</span>
             <div class="timer-box" id="caja-reloj">
@@ -203,23 +338,43 @@
 <div id="pantalla-bloqueo">
     <div class="card-bloqueo">
         <h2 id="titulo-bloqueo">⏱️ ¡Tiempo Agotado!</h2>
-        <p id="mensaje-bloqueo">Los 30 minutos para responder el cuestionario han finalizado y tu sesión ha sido cerrada.</p>
+        <p id="mensaje-bloqueo">El tiempo para responder ha finalizado y tu sesión ha sido cerrada.</p>
         <p style="font-size: 0.9rem; color: #5f6368;">Si alcanzaste a presionar "Enviar" dentro del formulario antes de que el reloj llegara a cero, tus respuestas quedaron registradas correctamente.</p>
+        <button type="button" class="btn-menu-bloqueo" onclick="volverASeleccion()">Volver al menú principal</button>
     </div>
 </div>
 
 <script>
     // =========================================================================
-    // CONFIGURACIÓN AUTOMÁTICA (Versión PARES)
+    // CONFIGURACIÓN DE MODALIDADES (CUESTIONARIO Y EXAMEN - v.PARES)
     // =========================================================================
-    const MINUTOS_EXAMEN = 30;
-    const HORAS_BLOQUEO_AUTOMATICO = 2; // Después de 2 horas el dispositivo se libera solo para futuras aplicaciones
-    const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScUA1d092TY5aomr3uwYL2JbJSmkKXCHxUVttpjeM8tf7moCQ/viewform?embedded=true";
-    const CLAVE_STORAGE = "eval_circuitos_pares_sesion_activa";
+    const MODALIDADES = {
+        cuestionario: {
+            nombre: "Cuestionario - v.PARES",
+            descripcionHtml: 'Estás a punto de comenzar el <strong>Cuestionario</strong> de Circuitos CA y CD <strong>v.PARES</strong>. Lee con atención las siguientes indicaciones antes de continuar:',
+            duracionTexto: "30 minutos",
+            minutos: 30,
+            horasBloqueo: 2,
+            secciones: 1,
+            url: "https://docs.google.com/forms/d/e/1FAIpQLScUA1d092TY5aomr3uwYL2JbJSmkKXCHxUVttpjeM8tf7moCQ/viewform?embedded=true",
+            storageKey: "eval_pares_cuestionario_sesion"
+        },
+        examen: {
+            nombre: "Examen - v.PARES",
+            descripcionHtml: 'Estás a punto de comenzar el <strong>Examen</strong> de Circuitos CA y CD <strong>v.PARES</strong>. Lee con atención las siguientes indicaciones antes de continuar:',
+            duracionTexto: "1 hora y 30 minutos (90 minutos)",
+            minutos: 90,
+            horasBloqueo: 3,
+            secciones: 3,
+            url: "https://docs.google.com/forms/d/e/1FAIpQLSeRO0Xc4n-CVgAuji0PJAlLzu2YCXPuWyLuE9DSsoM1hcUQCQ/viewform?embedded=true",
+            storageKey: "eval_pares_examen_sesion"
+        }
+    };
 
     // =========================================================================
     // MOTOR DE SESIÓN ANTI-RECARGA SILENCIOSO Y RELOJ LOCAL
     // =========================================================================
+    let modalidadActual = null;
     let sesionActual = null;
     let intervalo = null;
     let cargasIframe = 0;
@@ -233,39 +388,55 @@
     }
 
     function guardarSesion(datos) {
-        localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datos));
+        localStorage.setItem(modalidadActual.storageKey, JSON.stringify(datos));
     }
 
-    function verificarEstadoAlCargar() {
-        const guardado = localStorage.getItem(CLAVE_STORAGE);
+    function volverASeleccion() {
+        clearInterval(intervalo);
+        examenIniciado = false;
+        examenEnviado = false;
+        modalidadActual = null;
+        sesionActual = null;
+        document.getElementById("visor-forms").src = "about:blank";
+        document.getElementById("pantalla-inicio").style.display = "none";
+        document.getElementById("pantalla-examen").style.display = "none";
+        document.getElementById("pantalla-bloqueo").style.display = "none";
+        document.getElementById("pantalla-seleccion").style.display = "flex";
+    }
+
+    function seleccionarModalidad(tipo) {
+        modalidadActual = MODALIDADES[tipo];
+        document.getElementById("pantalla-seleccion").style.display = "none";
+        verificarEstadoModalidad();
+    }
+
+    function verificarEstadoModalidad() {
+        const guardado = localStorage.getItem(modalidadActual.storageKey);
 
         if (!guardado) {
-            document.getElementById("pantalla-inicio").style.display = "flex";
+            mostrarPantallaInstrucciones();
             return;
         }
 
         sesionActual = JSON.parse(guardado);
         const ahora = Date.now();
 
-        // Si ya pasaron las horas de bloqueo, limpiar solo y permitir nuevo inicio
         if (ahora >= sesionActual.expiraBloqueo) {
-            localStorage.removeItem(CLAVE_STORAGE);
+            localStorage.removeItem(modalidadActual.storageKey);
             sesionActual = null;
-            document.getElementById("pantalla-inicio").style.display = "flex";
+            mostrarPantallaInstrucciones();
             return;
         }
 
-        // Si ya lo envió anteriormente
         if (sesionActual.enviado) {
             mostrarPantallaBloqueo(
                 "✓ Evaluación Ya Enviada",
-                "Ya habías registrado y enviado este cuestionario en esta sesión. No se permiten múltiples intentos.",
+                `Ya habías registrado y enviado el ${modalidadActual.nombre} en esta sesión. No se permiten múltiples intentos.`,
                 true
             );
             return;
         }
 
-        // Si sus 30 min ya se acabaron
         if (ahora >= sesionActual.horaFin) {
             sesionActual.expirado = true;
             guardarSesion(sesionActual);
@@ -277,8 +448,15 @@
             return;
         }
 
-        // Si recargó a mitad de los 30 minutos -> Continuar en el segundo exacto
         reanudarExamen();
+    }
+
+    function mostrarPantallaInstrucciones() {
+        document.getElementById("titulo-instrucciones").textContent = `Bienvenido: ${modalidadActual.nombre}`;
+        document.getElementById("texto-bienvenida").innerHTML = modalidadActual.descripcionHtml;
+        document.getElementById("texto-duracion-instrucciones").textContent = modalidadActual.duracionTexto;
+        document.getElementById("btn-comenzar").textContent = `Iniciar ${modalidadActual.nombre.split(" ")[0]}`;
+        document.getElementById("pantalla-inicio").style.display = "flex";
     }
 
     document.getElementById("btn-comenzar").addEventListener("click", function() {
@@ -286,8 +464,8 @@
         sesionActual = {
             id: generarCodigoSesion(),
             horaInicio: ahora,
-            horaFin: ahora + (MINUTOS_EXAMEN * 60 * 1000),
-            expiraBloqueo: ahora + (HORAS_BLOQUEO_AUTOMATICO * 60 * 60 * 1000),
+            horaFin: ahora + (modalidadActual.minutos * 60 * 1000),
+            expiraBloqueo: ahora + (modalidadActual.horasBloqueo * 60 * 60 * 1000),
             enviado: false,
             expirado: false
         };
@@ -297,14 +475,21 @@
 
     function reanudarExamen() {
         examenIniciado = true;
+        examenEnviado = false;
         cargasIframe = 0;
+
+        document.getElementById("titulo-barra-examen").textContent = modalidadActual.nombre;
+
+        const cajaReloj = document.getElementById("caja-reloj");
+        cajaReloj.classList.remove("timer-danger", "timer-enviado");
+        document.getElementById("icono-reloj").textContent = "⏱️";
 
         const fechaFin = new Date(sesionActual.horaFin);
         const horasStr = fechaFin.getHours().toString().padStart(2, '0');
         const minStr   = fechaFin.getMinutes().toString().padStart(2, '0');
         document.getElementById("etiqueta-hora-fin").textContent = `Cierra a las ${horasStr}:${minStr}`;
 
-        document.getElementById("visor-forms").src = FORM_URL;
+        document.getElementById("visor-forms").src = modalidadActual.url;
 
         document.getElementById("pantalla-inicio").style.display = "none";
         document.getElementById("pantalla-examen").style.display = "flex";
@@ -316,7 +501,7 @@
         const cajaReloj = document.getElementById("caja-reloj");
 
         function actualizarReloj() {
-            if (examenEnviado) {
+            if (examenEnviado || !sesionActual) {
                 clearInterval(intervalo);
                 return;
             }
@@ -331,7 +516,7 @@
                 guardarSesion(sesionActual);
                 mostrarPantallaBloqueo(
                     "⏱️ ¡Tiempo Agotado!",
-                    "Los 30 minutos para responder el cuestionario han finalizado y tu sesión ha sido cerrada.",
+                    `El tiempo (${modalidadActual.duracionTexto}) para responder ha finalizado y tu sesión ha sido cerrada.`,
                     false
                 );
                 return;
@@ -347,21 +532,33 @@
         }
 
         actualizarReloj();
+        clearInterval(intervalo);
         intervalo = setInterval(actualizarReloj, 250);
-
-        document.addEventListener("visibilitychange", function() {
-            if (!document.hidden && examenIniciado && !examenEnviado) {
-                actualizarReloj();
-            }
-        });
     }
 
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden && examenIniciado && !examenEnviado && sesionActual) {
+            const milisegundosRestantes = sesionActual.horaFin - Date.now();
+            if (milisegundosRestantes <= 0) {
+                clearInterval(intervalo);
+                sesionActual.expirado = true;
+                guardarSesion(sesionActual);
+                mostrarPantallaBloqueo(
+                    "⏱️ ¡Tiempo Agotado!",
+                    `El tiempo (${modalidadActual.duracionTexto}) para responder ha finalizado y tu sesión ha sido cerrada.`,
+                    false
+                );
+            }
+        }
+    });
+
     function verificarEnvioIframe() {
-        if (!examenIniciado || examenEnviado) return;
+        if (!examenIniciado || examenEnviado || !modalidadActual) return;
 
         cargasIframe++;
 
-        if (cargasIframe >= 2) {
+        // Solo se marca como enviado cuando supera las 3 secciones (4ta carga del iframe)
+        if (cargasIframe >= (modalidadActual.secciones + 1)) {
             detenerPorEnvio();
         }
     }
@@ -399,12 +596,13 @@
         if (esExito) {
             tituloEl.style.color = "var(--success)";
             cardEl.style.borderTopColor = "var(--success)";
+        } else {
+            tituloEl.style.color = "var(--danger)";
+            cardEl.style.borderTopColor = "var(--danger)";
         }
 
         pantallaBloqueo.style.display = "flex";
     }
-
-    window.addEventListener("DOMContentLoaded", verificarEstadoAlCargar);
 </script>
 
 </body>
